@@ -43,9 +43,7 @@ def find_maximum_distance(atom_positions):
     return math.sqrt(max_d2)
 
 def main():
-
-
-    input_pdb = "Data/3W8W.pdb"
+    input_pdb = "data/3W8W.pdb"
     print(f"Processing {input_pdb}...")
 
     coords = extract_atom_coordinates(input_pdb)
@@ -57,9 +55,9 @@ def main():
         with open(output_path, "w") as result_file:
             result_file.write(f"The maximum distance between any two atoms in chain A of 3W8W is: {max_dist:.3f} Angstroms.\n")
         
-        print(f"Success! Max distance: {max_dist:.2f} A. Result saved to {output_path}")
+        print(f"Success! Max distance: {max_dist:.2f}")
     else:
-        print("No valid atoms found in chain A.")
+        print("No valid atoms found in chain A")
 
 if __name__ == "__main__":
     main()
