@@ -1,72 +1,65 @@
-import sys
 import math
 import re
+import os
 
-
-def ask_user_for_structure():
-    user_input = 0
-    file = None
-    while user_input != 1 and user_input != 2 and user_input != 3:
-        user_input = int(input("Please enter the number of a protein:\n1: 3W8W, 2: 4BS7, 3: 2YMW: "))
-    if user_input == 1:
-        file = "3W8W.pdb"
-    elif user_input == 2:
-        file = "4BS7.pdb"
-    elif user_input == 3:
-        file = "2YMW.pdb"
-    else:
-        raise ValueError(f"Invalid input. you entered: {user_input}")
-    return file
+def extract_atom_coordinates(file_path):
+    """
+    Extracts x, y, z coordinates of atoms in chain A using Regular Expressions.
+    """
+    atom_positions = []
+    pattern = re.compile(r'^ATOM\s+\d+\s+\S+\s+\S+\s+A\s+\d+\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)')
     
-def open_file(file_path):
     try:
-        file = open(f"Data/{file_path}", "r")
-        return file
+        with open(file_path, "r") as input_file:
+            for line in input_file:
+                match = pattern.match(line)
+                if match:
+                    x = float(match.group(1))
+                    y = float(match.group(2))
+                    z = float(match.group(3))
+                    atom_positions.append((x, y, z))
     except FileNotFoundError:
-        print(f"Error: The file at {file_path} was not found.")
-        sys.exit(1)
+        print(f"Error: The file {file_path} was not found.")
+        return []
         
+    return atom_positions
 
-
-def longest_distance_between_2_atoms(file):
-    valid_atoms = [] #we'll store here the coordinates of each valid atom: x, y, z
+def find_maximum_distance(atom_positions):
+    """
+    Finds the maximum distance between any two atoms in the list.
+    """
+    max_d2 = 0.0
+    n = len(atom_positions)
     
-    for line in file:
-        first_word = line[0:4]
-        if first_word == "ATOM":
-
-            # the line is now split. the first element is "ATOM", 
-            # the fifth is A or B(we want only A), 
-            # the seventh, eight and nineth elements are the x y and z.
-            if line[21] == "A":
-                x = float(line[30:38])
-                y = float(line[38:46])
-                z = float(line[46:54])          
-                valid_atoms.append((x, y, z))
-    
-    max_distance = 0.0
-    nnumber_of_atoms = len(valid_atoms)
-    for i in range(nnumber_of_atoms - 1):
-        x1, y1, z1 = valid_atoms[i]
-        for j in range(i + 1, nnumber_of_atoms):
-            x2, y2, z2 = valid_atoms[j]
-            dx = x1 - x2
-            dy = y1 - y2
-            dz = z1 - z2
-            d2 = dx * dx + dy * dy + dz * dz
-            if d2 > max_distance:
-                max_distance = d2
-
-    return math.sqrt(max_distance)
-                
+    for i in range(n):
+        for j in range(i + 1, n):
+            p1 = atom_positions[i]
+            p2 = atom_positions[j]
             
+            d2 = (p1[0] - p2[0])**2 + (p1[1] - p2[1])**2 + (p1[2] - p2[2])**2
+            if d2 > max_d2:
+                max_d2 = d2
+                
+    return math.sqrt(max_d2)
+
+def main():
+
+
+    input_pdb = "Data/3W8W.pdb"
+    print(f"Processing {input_pdb}...")
+
+    coords = extract_atom_coordinates(input_pdb)
+    
+    if coords:
+        max_dist = find_maximum_distance(coords)
+        output_path = "Result/max_distance.txt"
         
+        with open(output_path, "w") as result_file:
+            result_file.write(f"The maximum distance between any two atoms in chain A of 3W8W is: {max_dist:.3f} Angstroms.\n")
+        
+        print(f"Success! Max distance: {max_dist:.2f} A. Result saved to {output_path}")
+    else:
+        print("No valid atoms found in chain A.")
 
 if __name__ == "__main__":
-    file_path = ask_user_for_structure()
-    file = open_file(file_path)
-    longest_distance = longest_distance_between_2_atoms(file)
-    with open ("results/longest_distance.txt", "w") as output_file:
-        output_file.write(f"The longest distance between 2 atoms for {file_path} is: {longest_distance}\n")
-    
-    file.close()
+    main()

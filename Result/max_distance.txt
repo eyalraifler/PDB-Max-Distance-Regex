@@ -1,0 +1,1 @@
+The maximum distance between any two atoms in chain A of 3W8W is: 74.786 Angstroms.
